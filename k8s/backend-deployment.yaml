@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: devops-platform-project:local
+          imagePullPolicy: IfNotPresent   # use the image already on the node
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: app-config          # import ALL keys from the ConfigMap
+            - secretRef:
+                name: app-secret          # import ALL keys from the Secret
