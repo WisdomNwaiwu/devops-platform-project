@@ -34,6 +34,16 @@ spec:
                 secretKeyRef:      # take this value from the Secret
                   name: app-secret
                   key: DB_PASSWORD
+
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
           volumeMounts:
             - name: init
               mountPath: /docker-entrypoint-initdb.d   # Postgres runs scripts in this folder on first start

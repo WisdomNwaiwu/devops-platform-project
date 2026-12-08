@@ -11,7 +11,8 @@ A small containerized PHP API with PostgreSQL, built step by step to learn Kuber
 | PHP API + PostgreSQL with Docker Compose | Done |
 | Foundation: CI pipeline (Gitleaks, Trivy, smoke test, push to GHCR) | Done |
 | Kubernetes on a local kind cluster (Namespace, ConfigMap, Secret, Deployments, Services) | Done |
-| Readiness probe and persistent storage for PostgreSQL | Next |
+| Readiness probe for PostgreSQL | Done |
+| Persistent storage for PostgreSQL | Next |
 | Terraform (infrastructure as code) | Next |
 | AWS deployment (staying within the free tier) | Planned |
 | Prometheus + Grafana monitoring | Planned |
@@ -115,6 +116,5 @@ Notes:
 ## Known limitations
 
 - PostgreSQL has no persistent storage yet, so data is lost when its pod is replaced.
-- There is no readiness probe yet, so a pod can report ready before PostgreSQL accepts connections.
 - A Kubernetes Secret is base64-encoded, not encrypted. Real setups need access control and a tool such as Sealed Secrets or a cloud secret manager.
 - It is a single-node local cluster for learning, not a production setup.
