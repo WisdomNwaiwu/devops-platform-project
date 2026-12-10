@@ -12,7 +12,7 @@ A small containerized PHP API with PostgreSQL, built step by step to learn Kuber
 | Foundation: CI pipeline (Gitleaks, Trivy, smoke test, push to GHCR) | Done |
 | Kubernetes on a local kind cluster (Namespace, ConfigMap, Secret, Deployments, Services) | Done |
 | Readiness probe for PostgreSQL | Done |
-| Persistent storage for PostgreSQL | Next |
+| Persistent storage for PostgreSQL | Done |
 | Terraform (infrastructure as code) | Next |
 | AWS deployment (staying within the free tier) | Planned |
 | Prometheus + Grafana monitoring | Planned |
@@ -83,7 +83,8 @@ kubectl create secret generic app-secret --namespace platform --from-literal=DB_
 # seed data for PostgreSQL
 kubectl create configmap postgres-init --namespace platform --from-file=init.sql=db/init.sql
 
-# database, then backend
+# storage for PostgreSQL, then the database, then the backend
+kubectl apply -f k8s/postgres-pvc.yaml
 kubectl apply -f k8s/postgres-deployment.yaml
 kubectl apply -f k8s/postgres-service.yaml
 kubectl apply -f k8s/backend-deployment.yaml
@@ -115,6 +116,7 @@ Notes:
 
 ## Known limitations
 
-- PostgreSQL has no persistent storage yet, so data is lost when its pod is replaced.
+- PostgreSQL's data lives on a disk inside the kind node, so it survives pod replacement but not deleting the cluster.
+- The Postgres Deployment uses the Recreate strategy, so there is a short downtime during updates. A production setup would use a StatefulSet, replicas or a managed database such as AWS RDS.
 - A Kubernetes Secret is base64-encoded, not encrypted. Real setups need access control and a tool such as Sealed Secrets or a cloud secret manager.
 - It is a single-node local cluster for learning, not a production setup.
