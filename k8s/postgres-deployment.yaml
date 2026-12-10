@@ -5,9 +5,11 @@ metadata:
   namespace: platform
 spec:
   replicas: 1                      # keep 1 copy of the pod running
+  strategy:
+    type: Recreate                 # stop the old pod before starting the new one
   selector:
     matchLabels:
-      app: postgres                # "the pods I manage are the ones labeled app=postgres"
+      app: postgres                # "the pods managed are the ones labeled app=postgres"
   template:                        # the blueprint for each pod
     metadata:
       labels:
@@ -35,6 +37,9 @@ spec:
                   name: app-secret
                   key: DB_PASSWORD
 
+            - name: PGDATA         # keep the data in a subfolder of the volume
+              value: /var/lib/postgresql/data/pgdata
+
           readinessProbe:
             exec:
               command:
@@ -47,7 +52,12 @@ spec:
           volumeMounts:
             - name: init
               mountPath: /docker-entrypoint-initdb.d   # Postgres runs scripts in this folder on first start
+            - name: data           # mount the persistent disk
+              mountPath: /var/lib/postgresql/data
       volumes:
         - name: init
           configMap:
             name: postgres-init    # fill that folder from the init.sql ConfigMap
+        - name: data               # the disk comes from the PVC
+          persistentVolumeClaim:
+            claimName: postgres-data
