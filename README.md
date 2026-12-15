@@ -13,7 +13,8 @@ A small containerized PHP API with PostgreSQL, built step by step to learn Kuber
 | Kubernetes on a local kind cluster (Namespace, ConfigMap, Secret, Deployments, Services) | Done |
 | Readiness probe for PostgreSQL | Done |
 | Persistent storage for PostgreSQL | Done |
-| Terraform (infrastructure as code) | Next |
+| Terraform basics against the local cluster (plan, apply, state, drift) | Done |
+| Terraform for AWS infrastructure | Next |
 | AWS deployment (staying within the free tier) | Planned |
 | Prometheus + Grafana monitoring | Planned |
 
@@ -50,6 +51,7 @@ Dockerfile               PHP 8.3 image
 docker-compose.yml       backend + PostgreSQL
 .env.example             template for local settings
 k8s/                     Kubernetes manifests
+terraform/               Terraform config (practice resources in the local cluster)
 .github/workflows/ci.yml CI pipeline
 ```
 
@@ -101,6 +103,19 @@ curl localhost:8080/health
 curl localhost:8080/users
 ```
 
+## Terraform
+
+Requires Terraform and the kind cluster from above running. This creates a `sandbox` namespace with a ConfigMap in it, and doesn't touch the `platform` namespace.
+
+```bash
+cd terraform
+terraform init
+terraform plan
+terraform apply
+```
+
+Remove it again with `terraform destroy`.
+
 ## CI pipeline
 
 On every push and pull request:
@@ -120,3 +135,4 @@ Notes:
 - The Postgres Deployment uses the Recreate strategy, so there is a short downtime during updates. A production setup would use a StatefulSet, replicas or a managed database such as AWS RDS.
 - A Kubernetes Secret is base64-encoded, not encrypted. Real setups need access control and a tool such as Sealed Secrets or a cloud secret manager.
 - It is a single-node local cluster for learning, not a production setup.
+- Terraform state is stored locally and is not committed to Git. A team would keep it in a remote backend with locking, such as an S3 bucket.
