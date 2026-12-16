@@ -21,7 +21,7 @@ resource "kubernetes_namespace_v1" "sandbox" {
 resource "kubernetes_config_map_v1" "greeting" {
   metadata {
     name      = "greeting"
-    namespace = "sandbox"
+    namespace = kubernetes_namespace_v1.sandbox.metadata[0].name
   }
 
   data = {
